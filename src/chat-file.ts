@@ -113,6 +113,12 @@ export function dayPath(folder: string, day: string): string {
 	return `${folder}/${day}.md`;
 }
 
+/** The day a path belongs to if it's a day file directly inside `folder`, else null. */
+export function dayOf(path: string, folder: string): string | null {
+	const m = /^(\d{4}-\d{2}-\d{2})\.md$/.exec(path.slice(folder.length + 1));
+	return path.startsWith(`${folder}/`) && m ? (m[1] ?? null) : null;
+}
+
 export function baseYaml(chatFolder: string): string {
 	return [
 		'filters:',
