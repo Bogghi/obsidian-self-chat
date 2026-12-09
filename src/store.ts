@@ -3,6 +3,7 @@ import {
 	appendToText,
 	BASE_FILE_NAME,
 	baseYaml,
+	dayOf,
 	dayPath,
 	formatMessage,
 	type Message,
@@ -41,6 +42,16 @@ function namesOf(text: string, s: SelfChatSettings): Names {
 
 export function parseChat(text: string, s: SelfChatSettings): Message[] {
 	return parseMessages(splitFrontmatter(text).body, namesOf(text, s));
+}
+
+/** All days that have a chat file, oldest first. */
+export function listDays(app: App, s: SelfChatSettings): string[] {
+	const folder = app.vault.getFolderByPath(s.folder);
+	if (!folder) return [];
+	return folder.children
+		.map((f) => dayOf(f.path, s.folder))
+		.filter((d): d is string => d !== null)
+		.sort();
 }
 
 export async function loadDay(app: App, s: SelfChatSettings, day: string): Promise<Message[]> {

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
 	appendToText,
 	baseYaml,
+	dayOf,
 	formatMessage,
 	newDayFile,
 	parseMessages,
@@ -49,6 +50,14 @@ test('text before the first heading and files without frontmatter are tolerated'
 test('preview flattens and truncates', () => {
 	expect(preview('a\n\nb')).toBe('a b');
 	expect(preview('x'.repeat(100), 10)).toBe(`${'x'.repeat(9)}…`);
+});
+
+test('dayOf only matches day files directly in the chat folder', () => {
+	expect(dayOf('__buddy_chats__/2026-12-09.md', '__buddy_chats__')).toBe('2026-12-09');
+	expect(dayOf('__buddy_chats__/Buddy chats.base', '__buddy_chats__')).toBeNull();
+	expect(dayOf('__buddy_chats__/sub/2026-12-09.md', '__buddy_chats__')).toBeNull();
+	expect(dayOf('other/2026-12-09.md', '__buddy_chats__')).toBeNull();
+	expect(dayOf('__buddy_chats__x/2026-12-09.md', '__buddy_chats__')).toBeNull();
 });
 
 test('retargeting the base only swaps the folder filter', () => {
