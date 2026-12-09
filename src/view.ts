@@ -1,4 +1,4 @@
-import { ItemView, Scope, TAbstractFile, WorkspaceLeaf } from 'obsidian';
+import { ItemView, Notice, Scope, TAbstractFile, WorkspaceLeaf } from 'obsidian';
 import { createApp, markRaw, reactive, type App as VueApp } from 'vue';
 import { dayOf, type Message } from './chat-file';
 import type SelfChatPlugin from './main';
@@ -102,13 +102,20 @@ export class ChatView extends ItemView {
 		await this.reload();
 	}
 
-	/** Load back far enough to include `day`, then scroll to it. */
+	/**
+	 * Load back far enough to include `day`, then scroll to it.
+	 * No chat that day: land on the next one, or the latest if `day` is after all of them.
+	 */
 	async showDay(day: string) {
 		const all = listDays(this.app, this.plugin.settings);
-		const i = all.indexOf(day);
-		if (i >= 0) this.count = Math.max(this.count, all.length - i);
+		if (!all.length) return;
+		let i = all.findIndex((d) => d >= day);
+		if (i < 0) i = all.length - 1;
+		const target = all[i] ?? day;
+		if (target !== day) new Notice(`No chat on ${day}, showing ${target}.`);
+		this.count = Math.max(this.count, all.length - i);
 		await this.reload();
-		this.state.focus = day;
+		this.state.focus = target;
 	}
 
 	/** Messages always go to today's note; a new day shows up as a new date chip. */

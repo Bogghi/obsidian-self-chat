@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { moment } from 'obsidian';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { chatPath } from '../store';
+import { chatPath, today } from '../store';
 import type { ChatView } from '../view';
 import Bubble from './Bubble.vue';
 import Composer from './Composer.vue';
+import { vIcon } from './icon';
 
 const props = defineProps<{ view: ChatView }>();
 const { state, plugin } = props.view;
@@ -57,6 +58,16 @@ async function maybeLoadOlder() {
 	}
 }
 
+const picker = ref<HTMLInputElement>();
+
+function goToDay() {
+	const el = picker.value;
+	const day = el?.value;
+	if (!el || !day) return;
+	el.value = ''; // so picking the same day again still fires `change`
+	void props.view.showDay(day);
+}
+
 function send(body: string) {
 	fromBottom = 0; // jump to your new message, like WhatsApp
 	void props.view.send(body);
@@ -98,6 +109,22 @@ onBeforeUnmount(() => ro.disconnect());
 					{{ mode === 'buddy' ? `answering as ${settings.buddyName}…` : 'your imaginary friend' }}
 				</div>
 			</div>
+			<!-- Go to day: the native date picker, opened from the button and anchored under it. -->
+			<button
+				v-icon="'calendar'"
+				class="sc:relative sc:flex sc:size-8 sc:shrink-0 sc:cursor-pointer sc:items-center sc:justify-center sc:rounded-full sc:border-0 sc:bg-transparent sc:p-0 sc:text-muted sc:shadow-none"
+				aria-label="Go to day"
+				@click="picker?.showPicker()"
+			/>
+			<input
+				ref="picker"
+				type="date"
+				:max="today()"
+				tabindex="-1"
+				aria-hidden="true"
+				class="sc:pointer-events-none sc:absolute sc:size-0 sc:opacity-0"
+				@change="goToDay"
+			/>
 			<!-- Who am I writing as? Tap to switch, also bound to the "Toggle buddy mode" command. -->
 			<div
 				class="sc:flex sc:shrink-0 sc:rounded-full sc:border sc:border-line sc:bg-chat sc:p-0.5"
