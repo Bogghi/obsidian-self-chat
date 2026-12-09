@@ -1,0 +1,77 @@
+/*
+ * Tailwind entry, compiled to the root styles.css.
+ * - No preflight: it would reset Obsidian's own UI.
+ * - Utilities are prefixed `sc:` and !important so they beat Obsidian's unlayered
+ *   button/textarea styles (unlayered CSS always wins over @layer otherwise).
+ */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme) prefix(sc);
+@import 'tailwindcss/utilities.css' layer(utilities) important;
+@source './';
+
+/* `inline` so the Obsidian variables resolve where used, following theme and light/dark. */
+@theme inline {
+	--color-chat: var(--background-primary);
+	--color-header: var(--background-secondary);
+	--color-line: var(--background-modifier-border);
+	--color-muted: var(--text-muted);
+	--color-accent: var(--interactive-accent);
+	--color-on-accent: var(--text-on-accent);
+	/* My bubbles (right) and buddy bubbles (left). */
+	--color-out: var(--interactive-accent);
+	--color-out-text: var(--text-on-accent);
+	/* Derived from the theme so it contrasts with the wallpaper in light and dark alike. */
+	--color-in: color-mix(in srgb, var(--text-normal) 12%, var(--background-primary));
+	--color-in-text: var(--text-normal);
+}
+
+.self-chat-view {
+	padding: 0 !important;
+}
+
+.sc-wallpaper {
+	background-image: radial-gradient(var(--background-modifier-border) 1px, transparent 1px);
+	background-size: 18px 18px;
+}
+
+.sc-bubble {
+	user-select: text;
+	overflow-wrap: anywhere;
+}
+
+/* WhatsApp-style corner tail on the first bubble of a group. */
+.sc-tail::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	width: 8px;
+	height: 12px;
+	background: inherit;
+}
+.sc-tail.sc-out::before {
+	right: -8px;
+	clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.sc-tail.sc-in::before {
+	left: -8px;
+	clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+/* Rendered markdown inside bubbles. */
+.sc-md > :first-child {
+	margin-top: 0;
+}
+.sc-md > :last-child {
+	margin-bottom: 0;
+}
+.sc-md p {
+	margin: 0.25em 0;
+}
+.sc-out .sc-md {
+	--link-color: var(--text-on-accent);
+	--link-color-hover: var(--text-on-accent);
+	--link-external-color: var(--text-on-accent);
+	--link-unresolved-color: var(--text-on-accent);
+	--text-normal: var(--text-on-accent);
+	--code-normal: var(--text-on-accent);
+}
