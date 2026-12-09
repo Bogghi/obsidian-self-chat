@@ -11,7 +11,9 @@ export default defineConfig(
 		'versions.json',
 		'main.js',
 		'package.json',
-		'package-lock.json',
+		'bun.lock',
+		'styles.css',
+		'src/**/*.test.ts',
 		'tsconfig.json',
 	]),
 	{

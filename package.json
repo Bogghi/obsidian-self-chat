@@ -5,15 +5,19 @@
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
-		"dev": "node esbuild.config.mjs",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && git add manifest.json versions.json",
-		"lint": "eslint ."
+		"dev": "bun esbuild.config.mjs & bun run css -- --watch=always",
+		"build": "bun --bun vue-tsc --noEmit && bun esbuild.config.mjs production && bun run css -- --minify",
+		"css": "bun --bun tailwindcss -i src/styles.css -o styles.css",
+		"test": "bun test",
+		"lint": "bun --bun eslint .",
+		"version": "bun version-bump.mjs && git add manifest.json versions.json"
 	},
 	"keywords": [],
 	"license": "0BSD",
 	"devDependencies": {
 		"@eslint/js": "^9.39.4",
+		"@tailwindcss/cli": "^4.3.5",
+		"@types/bun": "^1.4.5",
 		"@types/node": "^22.15.17",
 		"esbuild": "0.25.5",
 		"eslint": "^9.39.4",
@@ -21,7 +25,13 @@
 		"globals": "^17.6.0",
 		"jiti": "^2.6.1",
 		"obsidian": "latest",
+		"tailwindcss": "^4.3.5",
 		"typescript": "^5.8.3",
-		"typescript-eslint": "^8.59.1"
+		"typescript-eslint": "^8.59.1",
+		"unplugin-vue": "^8.0.1",
+		"vue-tsc": "^3.4.1"
+	},
+	"dependencies": {
+		"vue": "^3.5.47"
 	}
 }
