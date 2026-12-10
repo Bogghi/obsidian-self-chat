@@ -1,4 +1,4 @@
-# Obsidian Self Chat
+# Self Chat
 
 A WhatsApp-style chat with yourself and an imaginary buddy, inside Obsidian. Write as yourself, switch to buddy mode, and answer yourself the way a good friend would.
 

@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-self-chat",
+	"name": "self-chat",
 	"version": "1.0.0",
-	"description": "Chat with yourself in Obsidian.",
+	"description": "Chat with yourself and an imaginary buddy, saved as one note per day.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

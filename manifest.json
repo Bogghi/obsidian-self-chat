@@ -1,8 +1,10 @@
 {
-	"id": "obsidian-self-chat",
+	"id": "self-chat",
 	"name": "Self Chat",
 	"version": "1.0.0",
 	"minAppVersion": "1.9.0",
-	"description": "Chat with yourself in Obsidian.",
+	"description": "Chat with yourself and an imaginary buddy, saved as one note per day.",
+	"author": "Matteo Simone Borghi",
+	"authorUrl": "https://github.com/Bogghi",
 	"isDesktopOnly": false
 }
