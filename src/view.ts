@@ -125,27 +125,35 @@ export class ChatView extends ItemView {
 	}
 
 	/**
-	 * On desktop the status bar floats over the bottom-right corner of the window.
-	 * Expose how much of it covers this view as `--sc-status-offset`, so the composer
-	 * can clear it. Zero when the view isn't under it, on mobile, or when a theme
-	 * makes the bar non-floating.
+	 * Bars that float over the bottom of the window: the status bar on desktop and
+	 * the navbar on phones. Expose how much of them covers this view as
+	 * `--sc-status-offset`, so the composer can clear them. Zero when the view isn't
+	 * under one, or when a theme makes them non-floating.
 	 */
 	private avoidStatusBar() {
-		const bar = activeDocument.querySelector<HTMLElement>('.status-bar');
-		if (!bar) return;
+		const bars = Array.from(
+			activeDocument.querySelectorAll<HTMLElement>('.status-bar, .mobile-navbar'),
+		);
+		if (!bars.length) return;
 		const update = () => {
-			const b = bar.getBoundingClientRect();
 			const v = this.contentEl.getBoundingClientRect();
-			const floating = getComputedStyle(bar).position === 'fixed' && b.height > 0;
-			const overlaps = floating && b.left < v.right && b.right > v.left && b.top < v.bottom;
-			this.contentEl.setCssProps({
-				'--sc-status-offset': `${overlaps ? Math.ceil(v.bottom - b.top) : 0}px`,
-			});
+			let offset = 0;
+			for (const bar of bars) {
+				const b = bar.getBoundingClientRect();
+				const floating = getComputedStyle(bar).position === 'fixed' && b.height > 0;
+				const overlaps = floating && b.left < v.right && b.right > v.left && b.top < v.bottom;
+				if (overlaps) offset = Math.max(offset, Math.ceil(v.bottom - b.top));
+			}
+			this.contentEl.setCssProps({ '--sc-status-offset': `${offset}px` });
 		};
-		// The bar changes width with its items; the view moves with splits and resizes.
+		// Bars change width with their items; the view moves with splits, resizes and the keyboard.
 		const ro = new ResizeObserver(update);
-		ro.observe(bar);
 		ro.observe(this.contentEl);
+		for (const bar of bars) {
+			ro.observe(bar);
+			// The navbar slides away and follows the keyboard by transform/margin, which no resize reports.
+			this.registerDomEvent(bar, 'transitionend', update);
+		}
 		this.register(() => ro.disconnect());
 		this.registerEvent(this.app.workspace.on('resize', update));
 		this.registerEvent(this.app.workspace.on('layout-change', update));
