@@ -22,7 +22,7 @@ export default class SelfChatPlugin extends Plugin {
 		this.addRibbonIcon('message-circle', 'Open self chat', () => void this.openChat());
 
 		this.addCommand({
-			id: 'open-self-chat',
+			id: 'open-chat',
 			name: 'Open chat',
 			callback: () => void this.openChat(),
 		});
