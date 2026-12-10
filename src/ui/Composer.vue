@@ -25,7 +25,7 @@ function onKeydown(e: KeyboardEvent) {
 </script>
 
 <template>
-	<!-- Bottom padding clears Obsidian's floating status bar; the offset is measured in view.ts. -->
+	<!-- Bottom padding clears Obsidian's floating status bar and mobile navbar; the offset is measured in view.ts. -->
 	<footer
 		class="sc:flex sc:items-end sc:gap-2 sc:border-t sc:border-line sc:bg-header sc:px-3 sc:pt-2 sc:pb-[calc(0.5rem+var(--sc-status-offset,0px))]"
 	>
