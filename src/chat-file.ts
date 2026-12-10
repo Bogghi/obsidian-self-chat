@@ -146,3 +146,18 @@ export function retargetBaseYaml(yaml: string, chatFolder: string): string {
 		`file.inFolder(${JSON.stringify(chatFolder)})`,
 	);
 }
+
+/**
+ * Replace message `index` in a file body with `body`, or delete it when `body`
+ * is null. Heading, time and any text outside that block are kept as they are.
+ */
+export function replaceMessage(fileBody: string, index: number, body: string | null): string {
+	const lines = fileBody.split(/\r?\n/);
+	const starts = lines.flatMap((l, i) => (HEADING.test(l) ? [i] : []));
+	const start = starts[index];
+	if (start === undefined) throw new Error(`No message #${index}`);
+	const end = starts[index + 1] ?? lines.length;
+	const block = body === null ? [] : [lines[start] ?? '', ...body.trim().split('\n'), ''];
+	lines.splice(start, end - start, ...block);
+	return lines.join('\n');
+}

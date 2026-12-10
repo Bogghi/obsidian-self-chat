@@ -178,6 +178,7 @@ onBeforeUnmount(() => ro.disconnect());
 						:first="d.messages[i - 1]?.role !== m.role"
 						:app="view.app"
 						:source-path="chatPath(settings, d.day)"
+						@edit="(seen, body) => view.editMessage(d.day, i, seen, body)"
 					/>
 				</section>
 			</div>

@@ -11,6 +11,7 @@ import {
 	newDayFile,
 	parseMessages,
 	preview,
+	replaceMessage,
 	retargetBaseYaml,
 	type Role,
 	splitFrontmatter,
@@ -88,7 +89,7 @@ export async function appendMessage(
 		await ensureBase(app, s);
 	}
 
-	let count = 0;
+	let messages: Message[] = [];
 	await app.vault.process(file, (text) => {
 		// Use the names stored in this file so the heading parses back to the same role.
 		const names = namesOf(text, s);
@@ -96,13 +97,52 @@ export async function appendMessage(
 			text,
 			formatMessage(role === 'me' ? names.me : names.buddy, moment().format('HH:mm'), body),
 		);
-		count = parseMessages(splitFrontmatter(next).body, names).length;
+		messages = parseMessages(splitFrontmatter(next).body, names);
 		return next;
 	});
+	await writeStats(app, file, messages);
+}
+
+/** Keep the `messages` and `last` properties (shown in the base) in step with the file. */
+async function writeStats(app: App, file: TFile, messages: Message[]) {
 	await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-		fm.messages = count;
-		fm.last = preview(body);
+		fm.messages = messages.length;
+		fm.last = preview(messages[messages.length - 1]?.body ?? '');
 	});
+}
+
+/**
+ * Replace the body of message `index` of `day`, or delete it when `body` is null.
+ * `expected` is the message as the user saw it: if the file changed meanwhile
+ * (Sync, a hand edit) and that message moved or changed, nothing is written.
+ */
+export async function updateMessage(
+	app: App,
+	s: SelfChatSettings,
+	day: string,
+	index: number,
+	expected: Message,
+	body: string | null,
+) {
+	const file = app.vault.getFileByPath(chatPath(s, day));
+	if (!file) return;
+	let messages: Message[] | null = null;
+	await app.vault.process(file, (text) => {
+		const names = namesOf(text, s);
+		const chat = splitFrontmatter(text).body;
+		const m = parseMessages(chat, names)[index];
+		if (m?.name !== expected.name || m.time !== expected.time || m.body !== expected.body) {
+			return text;
+		}
+		const next = text.slice(0, text.length - chat.length) + replaceMessage(chat, index, body);
+		messages = parseMessages(splitFrontmatter(next).body, names);
+		return next;
+	});
+	if (!messages) {
+		new Notice('Self chat: that message changed in the meantime. Try again.');
+		return;
+	}
+	await writeStats(app, file, messages);
 }
 
 /**

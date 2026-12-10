@@ -2,7 +2,7 @@ import { ItemView, Notice, Scope, TAbstractFile, WorkspaceLeaf } from 'obsidian'
 import { createApp, markRaw, reactive, type App as VueApp } from 'vue';
 import { dayOf, type Message } from './chat-file';
 import type SelfChatPlugin from './main';
-import { appendMessage, listDays, loadDay, today } from './store';
+import { appendMessage, listDays, loadDay, today, updateMessage } from './store';
 import ChatApp from './ui/App.vue';
 
 export const VIEW_TYPE = 'self-chat-view';
@@ -121,6 +121,12 @@ export class ChatView extends ItemView {
 	/** Messages always go to today's note; a new day shows up as a new date chip. */
 	async send(body: string) {
 		await appendMessage(this.app, this.plugin.settings, today(), this.plugin.mode.value, body);
+		await this.reload();
+	}
+
+	/** Edit message `index` of `day` to `body`, or delete it when `body` is null. */
+	async editMessage(day: string, index: number, message: Message, body: string | null) {
+		await updateMessage(this.app, this.plugin.settings, day, index, message, body);
 		await this.reload();
 	}
 
