@@ -135,16 +135,26 @@ export class ChatView extends ItemView {
 	 * the navbar on phones. Expose how much of them covers this view as
 	 * `--sc-status-offset`, so the composer can clear them. Zero when the view isn't
 	 * under one, or when a theme makes them non-floating.
+	 *
+	 * Bars are looked up on every update, not once: when the workspace is restored at
+	 * startup this view opens before Obsidian has created them.
 	 */
 	private avoidStatusBar() {
-		const bars = Array.from(
-			activeDocument.querySelectorAll<HTMLElement>('.status-bar, .mobile-navbar'),
-		);
-		if (!bars.length) return;
+		const watched = new Set<HTMLElement>();
 		const update = () => {
 			const v = this.contentEl.getBoundingClientRect();
 			let offset = 0;
-			for (const bar of bars) {
+			// This view's own window: a popout has no bars, and rects don't compare across windows.
+			for (const bar of Array.from(
+				this.contentEl.doc.querySelectorAll<HTMLElement>('.status-bar, .mobile-navbar'),
+			)) {
+				if (!watched.has(bar)) {
+					watched.add(bar);
+					// Bars change width with their items.
+					ro.observe(bar);
+					// The navbar slides away and follows the keyboard by transform/margin, which no resize reports.
+					this.registerDomEvent(bar, 'transitionend', update);
+				}
 				const b = bar.getBoundingClientRect();
 				const floating = getComputedStyle(bar).position === 'fixed' && b.height > 0;
 				const overlaps = floating && b.left < v.right && b.right > v.left && b.top < v.bottom;
@@ -152,17 +162,12 @@ export class ChatView extends ItemView {
 			}
 			this.contentEl.setCssProps({ '--sc-status-offset': `${offset}px` });
 		};
-		// Bars change width with their items; the view moves with splits, resizes and the keyboard.
+		// The view moves with splits, resizes and the keyboard.
 		const ro = new ResizeObserver(update);
 		ro.observe(this.contentEl);
-		for (const bar of bars) {
-			ro.observe(bar);
-			// The navbar slides away and follows the keyboard by transform/margin, which no resize reports.
-			this.registerDomEvent(bar, 'transitionend', update);
-		}
 		this.register(() => ro.disconnect());
 		this.registerEvent(this.app.workspace.on('resize', update));
 		this.registerEvent(this.app.workspace.on('layout-change', update));
-		update();
+		this.app.workspace.onLayoutReady(update);
 	}
 }
