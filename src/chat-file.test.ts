@@ -7,6 +7,7 @@ import {
 	newDayFile,
 	parseMessages,
 	preview,
+	replaceMessage,
 	retargetBaseYaml,
 	splitFrontmatter,
 } from './chat-file';
@@ -66,4 +67,18 @@ test('retargeting the base only swaps the folder filter', () => {
 	expect(out).toContain('file.inFolder("Chats/Buddy")');
 	expect(out).not.toContain('__buddy_chats__');
 	expect(out).toContain('extra: kept');
+});
+
+test('replaceMessage edits or deletes one block and leaves the rest alone', () => {
+	const body = 'intro\n\n### Matteo · 10:32\nHello\n\nmore\n\n### Buddy · 10:35\nHi!\n';
+	expect(replaceMessage(body, 0, ' Hey ')).toBe(
+		'intro\n\n### Matteo · 10:32\nHey\n\n### Buddy · 10:35\nHi!\n',
+	);
+	expect(replaceMessage(body, 1, 'Yo\nthere')).toBe(
+		'intro\n\n### Matteo · 10:32\nHello\n\nmore\n\n### Buddy · 10:35\nYo\nthere\n',
+	);
+	expect(replaceMessage(body, 0, null)).toBe('intro\n\n### Buddy · 10:35\nHi!\n');
+	expect(replaceMessage(body, 1, null)).toBe('intro\n\n### Matteo · 10:32\nHello\n\nmore\n');
+	expect(parseMessages(replaceMessage(body, 1, null), names)).toHaveLength(1);
+	expect(() => replaceMessage(body, 2, 'x')).toThrow();
 });
